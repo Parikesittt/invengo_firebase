@@ -1,47 +1,49 @@
+// lib/preferences/preference_handler.dart
 import 'package:shared_preferences/shared_preferences.dart';
 
 class PreferenceHandler {
-  static const String isLogin = "isLogin";
-  static const String userId = "userId";
-  static const String username = "username";
+  static const String _isLogin = "isLogin";
+  static const String _userId = "userId";     // pake 'userId'
+  static const String _userName = "userName"; // pake 'userName' (camelCase)
 
-  //Save data login pada saat login
-  static saveLogin(bool value) async {
+  static Future<void> saveLogin(bool value) async {
     final prefs = await SharedPreferences.getInstance();
-    prefs.setBool(isLogin, value);
+    await prefs.setBool(_isLogin, value);
   }
 
-  //Ambil data login pada saat mau login / ke dashboard
-  static getLogin() async {
+  static Future<bool?> getLogin() async {
     final prefs = await SharedPreferences.getInstance();
-    return prefs.getBool(isLogin);
+    return prefs.getBool(_isLogin);
   }
 
-  //Hapus data login pada saat logout
-  static removeLogin() async {
+  static Future<void> removeLogin() async {
     final prefs = await SharedPreferences.getInstance();
-    prefs.remove(isLogin);
-    prefs.remove(username);
-    prefs.remove(userId);
+    await prefs.remove(_isLogin);
+    await prefs.remove(_userName);
+    await prefs.remove(_userId);
   }
 
-  static Future<void> saveUserData(int id, String usn) async {
+  static Future<void> saveUserData(String id, String usn) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt(userId, id);
-    await prefs.setString(username, usn);
-
-    print('✅ User data saved: id=$id, username=$usn');
+    await prefs.setString(_userId, id);
+    await prefs.setString(_userName, usn);
   }
 
   static Future<String?> getUsername() async {
     final prefs = await SharedPreferences.getInstance();
-    String? usn = prefs.getString(username);
-    print('📦 Retrieved username: $usn');
-    return usn;
+    return prefs.getString(_userName);
   }
 
-  static Future<int?> getUserId() async {
+  static Future<String?> getUserId() async {
     final prefs = await SharedPreferences.getInstance();
-    return prefs.getInt(userId);
+    return prefs.getString(_userId);
+  }
+
+  // debug helper
+  static Future<void> debugPrintAll() async {
+    final prefs = await SharedPreferences.getInstance();
+    final keys = prefs.getKeys();
+    print('🔑 SharedPreferences keys: $keys');
+    for (var k in keys) print(' - $k = ${prefs.get(k)}');
   }
 }

@@ -9,8 +9,10 @@ import 'package:invengo/components/spacing_helper.dart';
 import 'package:invengo/constant/app_color.dart';
 import 'package:invengo/constant/app_text_style.dart';
 import 'package:invengo/database/db_helper.dart';
+import 'package:invengo/features/auth/presentation/provider/auth_provider.dart';
 import 'package:invengo/model/transaction_model.dart';
 import 'package:invengo/preferences/preference_handler.dart';
+import 'package:provider/provider.dart';
 
 class DashboardPage extends StatefulWidget {
   const DashboardPage({super.key});
@@ -32,12 +34,21 @@ class _DashboardPageState extends State<DashboardPage> {
   @override
   void initState() {
     super.initState();
-    PreferenceHandler.getUsername().then((value) {
-      setState(() {
-        username = value ?? 'Guest';
-      });
-    });
+
+    final auth = Provider.of<AuthProvider>(context, listen: false);
+    if (auth.user != null) {
+      username = auth.user!.displayName ?? 'Guest';
+    } else {
+      // fallback ke SharedPreferences jika provider belum siap
+      _initUserFromPrefs();
+    }
+
     getData();
+  }
+
+  Future<void> _initUserFromPrefs() async {
+    final name = await PreferenceHandler.getUsername();
+    setState(() => username = name ?? 'Guest');
   }
 
   getUserData() async {
@@ -114,7 +125,8 @@ class _DashboardPageState extends State<DashboardPage> {
                     child: InfoCard(
                       icon: FontAwesomeIcons.rupiahSign,
                       iconBgColor: Color(0xff0EB07B),
-                      value: "Rp ${formatter.format(num.tryParse(financeData?['profit']?.toString() ?? '0') ?? 0)}",
+                      value:
+                          "Rp ${formatter.format(num.tryParse(financeData?['profit']?.toString() ?? '0') ?? 0)}",
                       label: "Profit",
                       percentage: "+12%",
                       percentageColor: AppColor.iconTrendUp,

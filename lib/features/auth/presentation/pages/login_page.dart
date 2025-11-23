@@ -1,5 +1,7 @@
 import 'package:auto_route/annotations.dart';
 import 'package:auto_route/auto_route.dart';
+import 'package:fluttertoast/fluttertoast.dart';
+// import 'package:firebase_auth/firebase_auth.dart';
 import 'package:invengo/components/auth/auth_container.dart';
 import 'package:invengo/components/auth/auth_footer.dart';
 import 'package:invengo/components/auth/auth_header.dart';
@@ -7,10 +9,13 @@ import 'package:invengo/components/custom_button.dart';
 import 'package:invengo/components/custom_input_form.dart';
 import 'package:invengo/components/auth/label_form_auth.dart';
 import 'package:invengo/constant/app_color.dart';
+import 'package:invengo/constant/app_text_style.dart';
 import 'package:invengo/database/db_helper.dart';
 import 'package:invengo/preferences/preference_handler.dart';
 import 'package:invengo/route.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:invengo/features/auth/presentation/provider/auth_provider.dart';
 
 @RoutePage()
 class LoginPage extends StatefulWidget {
@@ -24,8 +29,17 @@ class _LoginPageState extends State<LoginPage> {
   bool rememberMe = false;
   final TextEditingController emailC = TextEditingController();
   final TextEditingController passwordC = TextEditingController();
+
+  @override
+  void dispose() {
+    emailC.dispose();
+    passwordC.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
+    final auth = Provider.of<AuthProvider>(context);
     return Scaffold(
       backgroundColor: Color(0xffF3F4FF),
       body: Center(
@@ -114,28 +128,45 @@ class _LoginPageState extends State<LoginPage> {
                     ],
                   ),
                   height(24),
+                  if (auth.error != null)
+                    Text(auth.error!, style: TextStyle(color: Colors.red)),
                   Button(
                     buttonText: "Sign In",
                     height: 48,
                     width: 295,
                     icon: Icons.arrow_forward,
-                    click: () async {
-                      PreferenceHandler.saveLogin(rememberMe);
-                      final data = await DBHelper.loginUser(
-                        email: emailC.text,
-                        password: passwordC.text,
-                      );
-                      if (data != null) {
-                        PreferenceHandler.saveUserData(data.id!, data.username);
-                        context.router.replace(const MainRoute());
-                      } else {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text("Email atau password salah"),
-                          ),
-                        );
-                      }
-                    },
+                    click: auth.isLoading
+                        ? null
+                        : () async {
+                            final ok = await auth.signIn(
+                              emailC.text.trim(),
+                              passwordC.text.trim(),
+                            );
+                            if (!ok) {
+                              Fluttertoast.showToast(
+                                msg: auth.error ?? 'Error',
+                              );
+                              return;
+                            }
+                            await PreferenceHandler.saveLogin(rememberMe);
+                            context.router.replace(const MainRoute());
+                            // final data = await DBHelper.loginUser(
+                            //   email: emailC.text,
+                            //   password: passwordC.text,
+                            // );
+                            // if (data != null) {
+                            //   PreferenceHandler.saveUserData(
+                            //     data.id!,
+                            //     data.username,
+                            //   );
+                            // } else {
+                            //   ScaffoldMessenger.of(context).showSnackBar(
+                            //     const SnackBar(
+                            //       content: Text("Email atau password salah"),
+                            //     ),
+                            //   );
+                            // }
+                          },
                   ),
                   // height(24),
                   // AuthDivider(text: "continue"),

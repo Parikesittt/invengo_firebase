@@ -1,7 +1,7 @@
 import 'package:auto_route/auto_route.dart';
-import 'package:invengo/view/login_page.dart';
+import 'package:invengo/features/auth/presentation/pages/login_page.dart';
 import 'package:invengo/view/main_page.dart';
-import 'package:invengo/view/register_page.dart';
+import 'package:invengo/features/auth/presentation/pages/register_page.dart';
 import 'package:invengo/view/finance_page.dart';
 import 'package:invengo/view/splash_page.dart';
 import 'package:invengo/view/stock_trans_page.dart';
